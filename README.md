@@ -2,10 +2,15 @@
 
 Next.js 16 app where taxi drivers register with a photo, a three-part name (first, father's, grandfather's), a phone number and vehicle details.
 
-## Run
+Live: https://ataxi.vercel.app (deployed by Vercel on every push to `main`).
+
+Drivers can install it on their phones: an "تثبيت" button on Android, or Share → Add to Home Screen on iPhone.
+
+## Run locally
 
 ```bash
 npm install
+vercel env pull .env.local   # needs the Vercel CLI and access to the project
 npm run dev
 ```
 
@@ -17,9 +22,9 @@ npm run dev
 | File | Purpose |
 | --- | --- |
 | `src/lib/validation.ts` | Field rules (shared by client and server) |
-| `src/lib/store.ts` | File-based storage: `data/drivers.json` + `data/photos/` |
+| `src/lib/store.ts` | Storage: Neon Postgres (driver records) + private Vercel Blob (photos) |
 | `src/app/register/actions.ts` | Server Action that validates and saves |
 | `src/app/register/RegisterForm.tsx` | The form UI |
 | `src/app/api/photos/[file]/route.ts` | Serves stored photos |
 
-`store.ts` is a local-development stand-in. Replace it with a real database and object storage before production.
+The `drivers` table is created automatically on first use.
