@@ -15,7 +15,7 @@ npm run dev
 ```
 
 - `/register`: registration form (also where `/` redirects)
-- `/drivers`: list of registered drivers
+- `/drivers`: list of registered drivers (admin only; sign in at `/admin/login`)
 
 ## Where things live
 
@@ -28,3 +28,16 @@ npm run dev
 | `src/app/api/photos/[file]/route.ts` | Serves stored photos |
 
 The `drivers` table is created automatically on first use.
+
+## Admin access
+
+The drivers list and driver photos require the admin password, read from the `ADMIN_PASSWORD`
+environment variable (at least 8 characters). Set it on Vercel, then redeploy:
+
+```bash
+vercel env add ADMIN_PASSWORD production --sensitive
+vercel deploy --prod
+```
+
+Changing the password signs out every admin session. For local development, put an
+`ADMIN_PASSWORD=...` line in `.env.development.local` (git-ignored).

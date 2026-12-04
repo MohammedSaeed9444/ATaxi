@@ -40,7 +40,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-3 text-sm sm:gap-4">
               <Link href="/register" className="hover:text-yellow-300">التسجيل</Link>
-              <Link href="/drivers" className="hover:text-yellow-300">السائقون</Link>
               <InstallApp />
             </div>
           </nav>

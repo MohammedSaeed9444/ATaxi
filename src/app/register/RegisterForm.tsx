@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { MAX_PHOTO_BYTES, VEHICLE_TYPE_LABELS, VEHICLE_TYPES, type FieldErrors } from "@/lib/validation";
 import { registerDriver, type RegisterState } from "./actions";
@@ -32,9 +31,6 @@ export default function RegisterForm() {
           >
             تسجيل سائق آخر
           </button>
-          <Link href="/drivers" className="rounded-lg bg-yellow-400 px-4 py-2 font-medium text-black hover:bg-yellow-300">
-            عرض السائقين
-          </Link>
         </div>
       </div>
     );
