@@ -2,7 +2,7 @@
 
 Next.js 16 app where taxi drivers register with a photo, a three-part name (first, father's, grandfather's), a phone number and vehicle details.
 
-Live: https://ataxi.vercel.app (deployed by Vercel on every push to `main`).
+Live: https://ataxi-eight.vercel.app (deployed by Vercel on every push to `main`).
 
 Drivers can install it on their phones: an "تثبيت" button on Android, or Share → Add to Home Screen on iPhone.
 
