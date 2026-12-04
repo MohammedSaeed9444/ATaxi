@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ataxi.drivers",
+      "sha256_cert_fingerprints": [
+        "62:D8:5C:8E:9F:0F:1A:A6:EA:33:88:DD:86:BE:E7:73:B2:2A:D8:3E:56:6D:2D:A4:0B:57:6E:D5:1D:A4:37:85"
+      ]
+    }
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "packageId": "com.ataxi.drivers",
+  "host": "ataxi-eight.vercel.app",
+  "name": "تكسي A · السائقين",
+  "launcherName": "تكسي A",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#171717",
+  "navigationColor": "#171717",
+  "navigationColorDark": "#171717",
+  "navigationDividerColor": "#171717",
+  "navigationDividerColorDark": "#171717",
+  "backgroundColor": "#FAFAFA",
+  "enableNotifications": false,
+  "startUrl": "/register",
+  "iconUrl": "https://ataxi-eight.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://ataxi-eight.vercel.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./ataxi-release.keystore",
+    "alias": "ataxi"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1.0.0",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ataxi-eight.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ataxi-eight.vercel.app/",
+  "minSdkVersion": 24,
+  "fingerprints": [
+    {
+      "name": "release",
+      "value": "62:D8:5C:8E:9F:0F:1A:A6:EA:33:88:DD:86:BE:E7:73:B2:2A:D8:3E:56:6D:2D:A4:0B:57:6E:D5:1D:A4:37:85"
+    }
+  ]
+}

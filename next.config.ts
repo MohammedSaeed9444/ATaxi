@@ -22,6 +22,19 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
         ],
       },
+      {
+        // Lets Android verify the app and the site belong together (full screen, no URL bar).
+        source: "/.well-known/assetlinks.json",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+      {
+        source: "/downloads/:file*.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="ataxi.apk"' },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
     ];
   },
   experimental: {

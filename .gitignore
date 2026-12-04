@@ -43,3 +43,13 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# android (Bubblewrap) – never commit the signing key or build outputs
+/android/*.keystore
+/android/*.apk
+/android/*.aab
+/android/*.idsig
+/android/build
+/android/app/build
+/android/.gradle
+/android/local.properties
