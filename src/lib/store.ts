@@ -18,7 +18,10 @@ export type Driver = DriverInput & {
   photoFile: string;
   status: DriverStatus;
   createdAt: string;
+  reviewedAt: string | null;
 };
+
+export const DRIVER_STATUSES: DriverStatus[] = ["pending", "approved", "rejected"];
 
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -56,7 +59,9 @@ function ensureSchema() {
       photo_file       text NOT NULL,
       status           text NOT NULL DEFAULT 'pending',
       created_at       timestamptz NOT NULL DEFAULT now()
-    )`.catch((e) => {
+    )`
+    .then(() => sql()`ALTER TABLE drivers ADD COLUMN IF NOT EXISTS reviewed_at timestamptz`)
+    .catch((e) => {
     schemaReady = null; // retry on the next request
     throw e;
   });
@@ -78,6 +83,7 @@ type Row = {
   photo_file: string;
   status: string;
   created_at: string | Date;
+  reviewed_at: string | Date | null;
 };
 
 function toDriver(r: Row): Driver {
@@ -96,6 +102,7 @@ function toDriver(r: Row): Driver {
     photoFile: r.photo_file,
     status: r.status as DriverStatus,
     createdAt: new Date(r.created_at).toISOString(),
+    reviewedAt: r.reviewed_at ? new Date(r.reviewed_at).toISOString() : null,
   };
 }
 
@@ -103,6 +110,18 @@ export async function listDrivers(): Promise<Driver[]> {
   await ensureSchema();
   const rows = (await sql()`SELECT * FROM drivers ORDER BY created_at DESC`) as Row[];
   return rows.map(toDriver);
+}
+
+/** Approve, reject, or send a driver back to review. Returns false if the driver doesn't exist. */
+export async function setDriverStatus(id: string, status: DriverStatus): Promise<boolean> {
+  await ensureSchema();
+  const rows = await sql()`
+    UPDATE drivers
+    SET status = ${status},
+        reviewed_at = CASE WHEN ${status} = 'pending' THEN NULL ELSE now() END
+    WHERE id = ${id}
+    RETURNING id`;
+  return rows.length > 0;
 }
 
 export class DuplicateError extends Error {

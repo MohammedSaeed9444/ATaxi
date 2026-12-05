@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isAdmin } from "@/lib/session";
 import { logout } from "../admin/actions";
-import { listDrivers, type DriverStatus } from "@/lib/store";
+import { DRIVER_STATUSES, listDrivers, type DriverStatus } from "@/lib/store";
+import StatusButtons from "./StatusButtons";
 import { VEHICLE_TYPE_LABELS } from "@/lib/validation";
 
 export const metadata: Metadata = {
@@ -25,7 +26,17 @@ const STATUS_LABEL: Record<DriverStatus, string> = {
   rejected: "مرفوض",
 };
 
-export default function DriversPage() {
+const TAB_LABEL: Record<DriverStatus, string> = {
+  pending: "بانتظار الموافقة",
+  approved: "المقبولون",
+  rejected: "المرفوضون",
+};
+
+function parseTab(v: string | string[] | undefined): DriverStatus | "all" {
+  return typeof v === "string" && DRIVER_STATUSES.includes(v as DriverStatus) ? (v as DriverStatus) : v === "all" ? "all" : "pending";
+}
+
+export default function DriversPage({ searchParams }: PageProps<"/drivers">) {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10">
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -42,23 +53,44 @@ export default function DriversPage() {
         </div>
       </div>
       <Suspense fallback={<p className="text-neutral-500">جارٍ تحميل السائقين…</p>}>
-        <DriverList />
+        <DriverList searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function DriverList() {
+async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers">["searchParams"] }) {
   await connection(); // always read fresh data
   if (!(await isAdmin())) redirect("/admin/login?next=/drivers");
-  const drivers = await listDrivers();
+  const tab = parseTab((await searchParams).status);
+  const all = await listDrivers();
+  const count = (s: DriverStatus) => all.filter((d) => d.status === s).length;
+  const drivers = tab === "all" ? all : all.filter((d) => d.status === tab);
+  const tabs: { key: DriverStatus | "all"; label: string; n: number }[] = [
+    ...DRIVER_STATUSES.map((s) => ({ key: s, label: TAB_LABEL[s], n: count(s) })),
+    { key: "all", label: "الكل", n: all.length },
+  ];
 
   return (
     <>
-      <p className="mb-4 text-neutral-600">العدد الكلي: {drivers.length}</p>
+      <nav className="mb-5 flex gap-2 overflow-x-auto pb-1" aria-label="تصفية حسب الحالة">
+        {tabs.map((t) => (
+          <Link
+            key={t.key}
+            href={`/drivers?status=${t.key}`}
+            aria-current={tab === t.key ? "page" : undefined}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
+              tab === t.key ? "bg-neutral-900 text-white" : "bg-white text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-100"
+            }`}
+          >
+            {t.label}
+            <span className={`rounded-full px-1.5 text-xs ${tab === t.key ? "bg-white/20" : "bg-neutral-100"}`}>{t.n}</span>
+          </Link>
+        ))}
+      </nav>
       {drivers.length === 0 ? (
         <div className="rounded-2xl bg-white p-10 text-center text-neutral-500 ring-1 ring-black/5">
-          لا يوجد سائقون مسجّلون حتى الآن.
+          {tab === "pending" ? "لا توجد طلبات بانتظار الموافقة." : "لا يوجد سائقون في هذه القائمة."}
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
@@ -86,6 +118,7 @@ async function DriverList() {
                 <p dir="auto" className="mt-1 inline-block rounded border border-neutral-300 px-2 py-0.5 font-mono text-sm">
                   {d.plateNumber}
                 </p>
+                <StatusButtons id={d.id} status={d.status} />
               </div>
             </li>
           ))}
