@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/session";
 import { listConversations } from "@/lib/store";
 import { formatDateTime } from "@/components/format";
 import AutoRefresh from "@/components/AutoRefresh";
+import { RD_URL, rdConfigured } from "@/lib/rd";
 
 export const metadata: Metadata = { title: "رسائل الكباتن · تكسي A", robots: { index: false, follow: false } };
 
@@ -30,17 +31,29 @@ async function Inbox() {
   await connection();
   if (!(await isAdmin())) redirect("/admin/login?next=/drivers/messages");
   const conversations = await listConversations();
+  const notice = rdConfigured() ? (
+    <p className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+      رسائل الكباتن الجديدة تصل الآن إلى صندوق الدعم في RD:{" "}
+      <a className="font-medium underline" href={`${RD_URL}/inbox`} target="_blank" rel="noreferrer">فتح صندوق RD</a>.
+      هذه الصفحة تعرض الرسائل السابقة فقط.
+    </p>
+  ) : null;
 
   if (conversations.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center text-neutral-500 ring-1 ring-black/5">
-        لم يراسل أي كابتن الدعم بعد.
-        <AutoRefresh seconds={20} />
-      </div>
+      <>
+        {notice}
+        <div className="rounded-2xl bg-white p-10 text-center text-neutral-500 ring-1 ring-black/5">
+          لم يراسل أي كابتن الدعم بعد.
+          <AutoRefresh seconds={20} />
+        </div>
+      </>
     );
   }
 
   return (
+    <>
+    {notice}
     <ul className="divide-y divide-neutral-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
       <AutoRefresh seconds={20} />
       {conversations.map((c) => (
@@ -71,5 +84,6 @@ async function Inbox() {
         </li>
       ))}
     </ul>
+    </>
   );
 }

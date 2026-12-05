@@ -9,6 +9,8 @@ import ChatThread from "@/components/ChatThread";
 import ChatComposer from "@/components/ChatComposer";
 import AutoRefresh from "@/components/AutoRefresh";
 import { sendSupportMessage } from "../actions";
+import RdSupportChat from "@/components/RdSupportChat";
+import { RD_URL, rdConfigured, rdWidgetKey } from "@/lib/rd";
 
 export const metadata: Metadata = { title: "الدعم الفني · تكسي A", robots: { index: false, follow: false } };
 
@@ -37,6 +39,23 @@ async function Conversation() {
   if (!driver) redirect("/account/login");
   await markMessagesRead(driver.id, "driver");
   const messages = await listMessages(driver.id);
+
+  // Support now runs on RD. Earlier messages stay readable below the new chat.
+  if (rdConfigured()) {
+    return (
+      <>
+        <RdSupportChat rdUrl={RD_URL} widgetKey={rdWidgetKey()!} />
+        {messages.length > 0 && (
+          <details className="mt-4 rounded-2xl border border-neutral-200 bg-white p-4">
+            <summary className="cursor-pointer text-sm font-medium">الرسائل السابقة ({messages.length})</summary>
+            <div className="mt-3">
+              <ChatThread messages={messages} me="driver" emptyText="" />
+            </div>
+          </details>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
