@@ -19,6 +19,11 @@ export default function DriverLoginPage() {
       <p className="mt-2 text-center text-xs text-neutral-500">
         نسيت كلمة المرور؟ اطلب من إدارة تكسي A رمز دخول جديد.
       </p>
+      <p className="mt-10 border-t border-neutral-200 pt-4 text-center text-xs">
+        <Link href="/admin/login" className="text-neutral-500 underline underline-offset-4 hover:text-neutral-800">
+          دخول المشرف
+        </Link>
+      </p>
     </main>
   );
 }
