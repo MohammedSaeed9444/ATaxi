@@ -26,7 +26,22 @@ export type DriverInput = {
   vehicleType: VehicleType;
 };
 
-export type FieldErrors = Partial<Record<keyof DriverInput | "photo", string>>;
+export type FieldErrors = Partial<Record<keyof DriverInput | "photo" | "password" | "passwordConfirm", string>>;
+
+export const MIN_PASSWORD_LENGTH = 6;
+
+/** The password a captain chooses at registration (checked separately from the driver data). */
+export function parsePassword(fd: FormData): { password?: string; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+  const password = fd.get("password");
+  const confirm = fd.get("passwordConfirm");
+  if (typeof password !== "string" || password.length === 0) errors.password = "كلمة المرور مطلوبة";
+  else if (password.length < MIN_PASSWORD_LENGTH)
+    errors.password = `كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} أحرف أو أرقام على الأقل`;
+  else if (password.length > 64) errors.password = "كلمة المرور طويلة جدًا";
+  else if (confirm !== password) errors.passwordConfirm = "كلمتا المرور غير متطابقتين";
+  return Object.keys(errors).length ? { errors } : { password: password as string, errors };
+}
 
 // Letters (any script, incl. Arabic), spaces, apostrophes and hyphens.
 const NAME_RE = /^[\p{L}][\p{L}\p{M}' -]{1,39}$/u;

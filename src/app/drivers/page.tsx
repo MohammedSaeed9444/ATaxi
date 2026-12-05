@@ -5,25 +5,15 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isAdmin } from "@/lib/session";
 import { logout } from "../admin/actions";
-import { DRIVER_STATUSES, listDrivers, type DriverStatus } from "@/lib/store";
+import { DRIVER_STATUSES, listDrivers, unreadForAdmin, type DriverStatus } from "@/lib/store";
 import StatusButtons from "./StatusButtons";
+import LoginCodeButton from "./LoginCodeButton";
+import { STATUS_LABEL, STATUS_STYLE } from "@/components/status";
 import { VEHICLE_TYPE_LABELS } from "@/lib/validation";
 
 export const metadata: Metadata = {
   title: "السائقون المسجّلون · تكسي A",
   robots: { index: false, follow: false },
-};
-
-const STATUS_STYLE: Record<DriverStatus, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
-};
-
-const STATUS_LABEL: Record<DriverStatus, string> = {
-  pending: "قيد المراجعة",
-  approved: "مقبول",
-  rejected: "مرفوض",
 };
 
 const TAB_LABEL: Record<DriverStatus, string> = {
@@ -42,7 +32,16 @@ export default function DriversPage({ searchParams }: PageProps<"/drivers">) {
       <div className="mb-6 flex items-end justify-between gap-4">
         <h1 className="text-2xl font-bold">السائقون المسجّلون</h1>
         <div className="flex items-center gap-2">
-          <Link href="/register" className="rounded-lg bg-yellow-400 px-4 py-2 font-medium text-black hover:bg-yellow-300">
+          <Suspense
+            fallback={
+              <Link href="/drivers/messages" className="rounded-lg border border-neutral-300 px-4 py-2 font-medium hover:bg-neutral-100">
+                الرسائل
+              </Link>
+            }
+          >
+            <MessagesLink />
+          </Suspense>
+          <Link href="/register?new=1" className="rounded-lg bg-yellow-400 px-4 py-2 font-medium text-black hover:bg-yellow-300">
             + سائق جديد
           </Link>
           <form action={logout}>
@@ -56,6 +55,20 @@ export default function DriversPage({ searchParams }: PageProps<"/drivers">) {
         <DriverList searchParams={searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+async function MessagesLink() {
+  await connection();
+  const unread = (await isAdmin()) ? await unreadForAdmin() : 0;
+  return (
+    <Link
+      href="/drivers/messages"
+      className="flex items-center gap-1.5 rounded-lg border border-neutral-300 px-4 py-2 font-medium hover:bg-neutral-100"
+    >
+      الرسائل
+      {unread > 0 && <span className="rounded-full bg-yellow-400 px-1.5 text-xs font-bold text-black">{unread}</span>}
+    </Link>
   );
 }
 
@@ -119,6 +132,15 @@ async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers"
                   {d.plateNumber}
                 </p>
                 <StatusButtons id={d.id} status={d.status} />
+                <div className="mt-2 flex flex-wrap items-start gap-2">
+                  <Link
+                    href={`/drivers/messages/${d.id}`}
+                    className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+                  >
+                    مراسلة
+                  </Link>
+                  <LoginCodeButton id={d.id} phone={d.phone} />
+                </div>
               </div>
             </li>
           ))}

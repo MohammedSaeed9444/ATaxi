@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { VEHICLE_TYPE_LABELS, VEHICLE_TYPES, type FieldErrors } from "@/lib/validation";
 import { registerDriver, type RegisterState } from "./actions";
 
@@ -34,6 +35,7 @@ export default function RegisterForm() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -47,23 +49,20 @@ export default function RegisterForm() {
     }
   }, [state]);
 
+  // Registered and signed in: go to the new account page.
+  useEffect(() => {
+    if (state.ok) router.replace("/account");
+  }, [state.ok, router]);
+
   if (state.ok) {
     return (
       <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">✓</div>
-        <h2 className="text-xl font-semibold">تم إرسال طلب التسجيل</h2>
-        <p className="mt-2 text-neutral-600">
-          طلبك قيد المراجعة. سنتواصل معك على رقم الهاتف الذي أدخلته.
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="rounded-lg border border-neutral-300 px-4 py-2 font-medium hover:bg-neutral-50"
-          >
-            تسجيل سائق آخر
-          </button>
-        </div>
+        <h2 className="text-xl font-semibold">تم إنشاء حسابك</h2>
+        <p className="mt-2 text-neutral-600">جارٍ فتح حسابك…</p>
+        <a href="/account" className="mt-6 inline-block rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white">
+          الذهاب إلى حسابي
+        </a>
       </div>
     );
   }
@@ -173,6 +172,16 @@ export default function RegisterForm() {
           style={{ textAlign: "right" }}
           errors={errors}
         />
+      </Section>
+
+      <Section title="كلمة المرور">
+        <p className="-mt-2 mb-4 text-xs text-neutral-500">
+          ستدخل بها إلى حسابك مع رقم هاتفك. ستة أحرف أو أرقام على الأقل.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="كلمة المرور" name="password" type="password" autoComplete="new-password" minLength={6} errors={errors} />
+          <Field label="تأكيد كلمة المرور" name="passwordConfirm" type="password" autoComplete="new-password" errors={errors} />
+        </div>
       </Section>
 
       <Section title="معلومات المركبة">

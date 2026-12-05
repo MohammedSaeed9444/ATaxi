@@ -44,6 +44,19 @@ vercel deploy --prod
 Changing the password signs out every admin session. For local development, put an
 `ADMIN_PASSWORD=...` line in `.env.development.local` (git-ignored).
 
+## Captain accounts and support
+
+- At registration a captain picks a password; they are signed in and land on `/account`
+  (their details, review status, and a link to support). They sign in again at `/account/login`
+  with their phone number and password.
+- `/account/support` is a chat with the admin team. Admins see every conversation at
+  `/drivers/messages` (unread counts on the «الرسائل» button) and reply there.
+- Captains who registered before passwords existed, or who forgot theirs: on `/drivers`, press
+  «رمز دخول جديد» to create an 8-digit code (shown once) and give it to the captain. This also signs
+  them out of other devices.
+- Captain sessions are signed with a key derived from `ADMIN_PASSWORD`, so changing that password
+  signs every captain out too.
+
 ## Android app (APK)
 
 `android/` is a [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) Trusted Web Activity

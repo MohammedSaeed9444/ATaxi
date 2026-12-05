@@ -39,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="hidden text-sm font-normal text-neutral-400 sm:inline">السائقين</span>
             </Link>
             <div className="flex items-center gap-3 text-sm sm:gap-4">
+              <Link href="/account" className="hover:text-yellow-300">حسابي</Link>
               <Link href="/register" className="hover:text-yellow-300">التسجيل</Link>
               <InstallApp />
             </div>

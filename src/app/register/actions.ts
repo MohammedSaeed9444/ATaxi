@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createDriver, DuplicateError } from "@/lib/store";
-import { parseDriverForm, type FieldErrors } from "@/lib/validation";
+import { hashPassword } from "@/lib/password";
+import { parseDriverForm, parsePassword, type FieldErrors } from "@/lib/validation";
+import { startDriverSession } from "@/lib/session";
 
 export type RegisterState = {
   ok: boolean;
@@ -15,14 +17,18 @@ export async function registerDriver(
   _prev: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
-  const { data, errors } = parseDriverForm(formData);
-  if (!data) {
+  const { data, errors: driverErrors } = parseDriverForm(formData);
+  const { password, errors: passwordErrors } = parsePassword(formData);
+  const errors = { ...driverErrors, ...passwordErrors };
+  if (!data || !password) {
     return { ok: false, errors, message: "يرجى تصحيح الحقول المحددة باللون الأحمر." };
   }
 
   try {
-    const driver = await createDriver(data, formData.get("photo") as File);
+    const driver = await createDriver(data, formData.get("photo") as File, await hashPassword(password));
     revalidatePath("/drivers");
+    // Sign the new captain in so they land on their account page.
+    await startDriverSession(driver.id);
     return { ok: true, driverId: driver.id };
   } catch (e) {
     if (e instanceof DuplicateError) {
